@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoSync — Waste Management Platform</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d1a12;
+    --bg2: #111f17;
+    --bg3: #162a1e;
+    --card: #1a3025;
+    --card2: #1e3829;
+    --border: #2a4a35;
+    --green: #3ddc84;
+    --green2: #2ab56a;
+    --amber: #f5a623;
+    --amber2: #e8941a;
+    --text: #e8f5ec;
+    --text2: #9bb8a4;
+    --text3: #6a8f76;
+    --red: #ff6b6b;
+    --blue: #60b4ff;
+    --purple: #b388ff;
+  }
+  .light {
+    --bg: #f4faf5;
+    --bg2: #eaf4ec;
+    --bg3: #dff0e3;
+    --card: #ffffff;
+    --card2: #f0faf3;
+    --border: #c5e0cc;
+    --text: #0d2415;
+    --text2: #3d6b4a;
+    --text3: #7aaa86;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
+  }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity:0; }
+    to { opacity:1; }
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes ripple {
+    0% { transform: scale(0.8); opacity:1; }
+    100% { transform: scale(2); opacity:0; }
+  }
+  @keyframes countUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .animate-fadeUp { animation: fadeUp 0.6s ease forwards; }
+  .animate-fadeIn { animation: fadeIn 0.4s ease forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .delay-1 { animation-delay: 0.1s; opacity:0; }
+  .delay-2 { animation-delay: 0.2s; opacity:0; }
+  .delay-3 { animation-delay: 0.3s; opacity:0; }
+  .delay-4 { animation-delay: 0.4s; opacity:0; }
+  .delay-5 { animation-delay: 0.5s; opacity:0; }
+
+  /* Gradient text */
+  .grad-text {
+    background: linear-gradient(135deg, var(--green) 0%, var(--amber) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green2), var(--green));
+    color: #0d1a12;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(61,220,132,0.3); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    padding: 11px 26px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--green); color: var(--green); background: rgba(61,220,132,0.05); }
+  .btn-amber {
+    background: linear-gradient(135deg, var(--amber2), var(--amber));
+    color: #1a0f00;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-amber:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,166,35,0.3); }
+  .btn-sm { padding: 8px 18px; font-size: 12px; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: all 0.2s;
+  }
+  .card:hover { border-color: rgba(61,220,132,0.4); box-shadow: 0 4px 24px rgba(0,0,0,0.2); }
+
+  /* Nav */
+  .nav {
+    position: fixed; top:0; left:0; right:0; z-index:1000;
+    background: rgba(13,26,18,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 64px;
+    display: flex; align-items:center; justify-content:space-between;
+    transition: background 0.3s;
+  }
+  .light .nav { background: rgba(244,250,245,0.85); }
+  .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; display:flex; align-items:center; gap:8px; cursor:pointer; }
+  .nav-logo span { color: var(--green); }
+  .nav-links { display:flex; align-items:center; gap:4px; }
+  .nav-link {
+    padding: 8px 14px; border-radius:8px; font-size:14px; font-weight:500;
+    color: var(--text2); cursor:pointer; transition: all 0.2s; border:none; background:none;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--green); background: rgba(61,220,132,0.08); }
+  .nav-actions { display:flex; align-items:center; gap:10px; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 24px 80px;
+    display: flex; align-items:center; justify-content:center;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(61,220,132,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 60%, rgba(245,166,35,0.06) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position:absolute; inset:0; pointer-events:none; opacity:0.04;
+    background-image: linear-gradient(var(--green) 1px, transparent 1px), linear-gradient(90deg, var(--green) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content { text-align:center; max-width:780px; position:relative; }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background: rgba(61,220,132,0.1); border:1px solid rgba(61,220,132,0.3);
+    border-radius:50px; padding:6px 16px; font-size:13px; color:var(--green);
+    margin-bottom:24px; font-weight:500;
+  }
+  .hero h1 { font-size: clamp(40px,7vw,80px); line-height:1.1; font-weight:800; margin-bottom:20px; }
+  .hero p { font-size: clamp(16px,2vw,19px); color:var(--text2); line-height:1.7; margin-bottom:36px; max-width:560px; margin-left:auto; margin-right:auto; }
+  .hero-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:60px; }
+  .hero-stats { display:flex; gap:40px; justify-content:center; flex-wrap:wrap; }
+  .hero-stat { text-align:center; }
+  .hero-stat-num { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--green); }
+  .hero-stat-label { font-size:13px; color:var(--text3); margin-top:2px; }
+
+  /* Section */
+  .section { padding: 80px 24px; max-width:1200px; margin:0 auto; }
+  .section-label { font-size:12px; font-weight:600; letter-spacing:2px; color:var(--green); text-transform:uppercase; margin-bottom:12px; }
+  .section-title { font-size: clamp(28px,4vw,44px); font-weight:800; line-height:1.2; margin-bottom:16px; }
+  .section-sub { font-size:16px; color:var(--text2); line-height:1.7; max-width:560px; }
+
+  /* Features Grid */
+  .features-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:20px; margin-top:48px; }
+  .feature-card { padding:28px; position:relative; overflow:hidden; }
+  .feature-icon {
+    width:48px; height:48px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; margin-bottom:16px;
+  }
+  .feature-card h3 { font-size:18px; font-weight:700; margin-bottom:10px; }
+  .feature-card p { font-size:14px; color:var(--text2); line-height:1.7; }
+  .feature-glow { position:absolute; top:0; right:0; width:100px; height:100px; border-radius:50%; filter:blur(40px); opacity:0.12; pointer-events:none; }
+
+  /* How it works */
+  .steps-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:24px; margin-top:48px; position:relative; }
+  .step-card { padding:24px; text-align:center; }
+  .step-num { font-family:'Syne',sans-serif; font-size:48px; font-weight:800; color:var(--border); line-height:1; margin-bottom:12px; }
+  .step-icon { font-size:32px; margin-bottom:12px; }
+  .step-card h3 { font-size:16px; font-weight:700; margin-bottom:8px; }
+  .step-card p { font-size:13px; color:var(--text2); line-height:1.6; }
+
+  /* CTA Banner */
+  .cta-banner {
+    background: linear-gradient(135deg, #1a3025 0%, #162a1e 100%);
+    border: 1px solid var(--border);
+    border-radius:24px;
+    padding: 60px 40px;
+    text-align:center;
+    position:relative; overflow:hidden;
+    margin:0 24px;
+  }
+  .cta-banner::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(61,220,132,0.15) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  /* Dashboard */
+  .dashboard-layout { display:flex; min-height:100vh; padding-top:64px; }
+  .sidebar {
+    width:240px; background:var(--bg2); border-right:1px solid var(--border);
+    padding:24px 16px; position:fixed; top:64px; bottom:0; left:0; overflow-y:auto;
+    transition: transform 0.3s;
+  }
+  .sidebar-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    border-radius:10px; font-size:14px; font-weight:500; color:var(--text2);
+    cursor:pointer; transition:all 0.2s; margin-bottom:4px; border:none; background:none; width:100%;
+    text-align:left;
+  }
+  .sidebar-item:hover, .sidebar-item.active { background:rgba(61,220,132,0.1); color:var(--green); }
+  .sidebar-item.active { font-weight:600; }
+  .sidebar-section { font-size:11px; font-weight:600; letter-spacing:1.5px; color:var(--text3); text-transform:uppercase; margin:16px 0 8px 12px; }
+  .main-content { margin-left:240px; flex:1; padding:32px; }
+  .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+  .stat-card { padding:20px 24px; }
+  .stat-card-label { font-size:12px; color:var(--text3); font-weight:500; letter-spacing:0.5px; margin-bottom:8px; }
+  .stat-card-num { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; }
+  .stat-card-change { font-size:12px; margin-top:4px; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .chart-bar-wrap { display:flex; align-items:flex-end; gap:6px; height:80px; margin-top:8px; }
+  .chart-bar { flex:1; border-radius:4px 4px 0 0; min-width:8px; transition:all 0.3s; cursor:pointer; }
+  .chart-bar:hover { filter:brightness(1.3); }
+
+  /* Table */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { font-size:11px; font-weight:600; letter-spacing:1px; color:var(--text3); text-transform:uppercase; padding:10px 16px; text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:14px 16px; font-size:14px; border-bottom:1px solid rgba(42,74,53,0.5); }
+  tr:hover td { background:rgba(61,220,132,0.03); }
+  .badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 10px; border-radius:50px; font-size:11px; font-weight:600;
+  }
+  .badge-green { background:rgba(61,220,132,0.12); color:var(--green); }
+  .badge-amber { background:rgba(245,166,35,0.12); color:var(--amber); }
+  .badge-red { background:rgba(255,107,107,0.12); color:var(--red); }
+  .badge-blue { background:rgba(96,180,255,0.12); color:var(--blue); }
+
+  /* Notification */
+  .notif-item { display:flex; gap:14px; padding:16px 0; border-bottom:1px solid rgba(42,74,53,0.4); }
+  .notif-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .notif-dot { width:8px; height:8px; border-radius:50%; background:var(--green); margin-top:6px; flex-shrink:0; }
+
+  /* Volunteer */
+  .volunteer-card { padding:24px; }
+  .volunteer-card h3 { font-size:16px; font-weight:700; margin-bottom:6px; }
+  .volunteer-card p { font-size:13px; color:var(--text2); line-height:1.6; margin-bottom:14px; }
+  .progress-bar { background:var(--bg3); border-radius:50px; height:6px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:50px; background:linear-gradient(90deg, var(--green2), var(--green)); transition:width 0.8s ease; }
+  .leaderboard-item { display:flex; align-items:center; gap:14px; padding:14px; border-radius:12px; margin-bottom:8px; background:var(--card2); border:1px solid var(--border); }
+  .rank-badge { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:12px; font-weight:800; }
+  .avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:#fff; }
+  .point-pill {
+    margin-left:auto; background:rgba(245,166,35,0.12); color:var(--amber);
+    border-radius:50px; padding:3px 10px; font-size:12px; font-weight:700;
+    font-family:'Syne',sans-serif;
+  }
+
+  /* Form */
+  .form-group { margin-bottom:16px; }
+  label { display:block; font-size:13px; font-weight:500; color:var(--text2); margin-bottom:6px; }
+  input, select, textarea {
+    width:100%; background:var(--bg3); border:1px solid var(--border);
+    color:var(--text); border-radius:10px; padding:11px 14px; font-size:14px;
+    font-family:'DM Sans',sans-serif; transition:all 0.2s; outline:none;
+  }
+  input:focus, select:focus, textarea:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(61,220,132,0.1); }
+  select option { background:var(--bg2); }
+  textarea { resize:vertical; min-height:100px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-section-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+
+  /* Map placeholder */
+  .map-placeholder {
+    background: var(--bg3); border:1px solid var(--border); border-radius:12px;
+    height:200px; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:8px; color:var(--text3);
+    position:relative; overflow:hidden;
+  }
+  .map-placeholder::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 50%, rgba(61,220,132,0.05) 0%, transparent 70%);
+  }
+
+  /* Admin */
+  .admin-tabs { display:flex; gap:4px; padding:4px; background:var(--bg2); border-radius:12px; border:1px solid var(--border); width:fit-content; margin-bottom:24px; }
+  .admin-tab { padding:8px 18px; border-radius:9px; font-size:13px; font-weight:500; color:var(--text2); cursor:pointer; transition:all 0.2s; border:none; background:none; }
+  .admin-tab.active { background:var(--card); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.2); }
+
+  /* Toggle */
+  .toggle-wrap { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .toggle { width:44px; height:24px; border-radius:50px; background:var(--border); position:relative; transition:background 0.2s; cursor:pointer; border:none; flex-shrink:0; }
+  .toggle.on { background:var(--green2); }
+  .toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform 0.2s; }
+  .toggle.on::after { transform:translateX(20px); }
+
+  /* Footer */
+  .footer {
+    background:var(--bg2); border-top:1px solid var(--border);
+    padding: 60px 24px 32px;
+  }
+  .footer-grid { display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:40px; max-width:1200px; margin:0 auto 40px; }
+  .footer-bottom { max-width:1200px; margin:0 auto; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .footer-link { display:block; font-size:14px; color:var(--text3); cursor:pointer; margin-bottom:10px; transition:color 0.2s; }
+  .footer-link:hover { color:var(--green); }
+  .footer-section-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:16px; color:var(--text); }
+
+  /* Responsive */
+  @media(max-width:768px) {
+    .sidebar { transform:translateX(-100%); z-index:500; }
+    .sidebar.open { transform:translateX(0); }
+    .main-content { margin-left:0; padding:20px; }
+    .form-row { grid-template-columns:1fr; }
+    .footer-grid { grid-template-columns:1fr 1fr; gap:24px; }
+    .hero-stats { gap:24px; }
+    .nav-links { display:none; }
+  }
+  @media(max-width:480px) {
+    .footer-grid { grid-template-columns:1fr; }
+  }
+
+  /* Misc */
+  .divider { height:1px; background:var(--border); margin:24px 0; }
+  .tag { display:inline-block; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:600; background:var(--bg3); color:var(--text3); border:1px solid var(--border); }
+  .icon-circle { width:36px; height:36px; border-radius:50%; background:rgba(61,220,132,0.1); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .flex { display:flex; } .items-center { align-items:center; } .justify-between { justify-content:space-between; }
+  .gap-2 { gap:8px; } .gap-3 { gap:12px; } .gap-4 { gap:16px; }
+  .w-full { width:100%; }
+  .text-sm { font-size:13px; } .text-xs { font-size:11px; }
+  .text-green { color:var(--green); } .text-amber { color:var(--amber); } .text-red { color:var(--red); }
+  .text-muted { color:var(--text2); } .text-dim { color:var(--text3); }
+  .font-bold { font-weight:700; } .font-syne { font-family:'Syne',sans-serif; }
+  .mb-1 { margin-bottom:4px; } .mb-2 { margin-bottom:8px; } .mb-3 { margin-bottom:12px; }
+  .mb-4 { margin-bottom:16px; } .mb-6 { margin-bottom:24px; } .mb-8 { margin-bottom:32px; }
+  .mt-2 { margin-top:8px; } .mt-4 { margin-top:16px; }
+  .p-4 { padding:16px; } .p-6 { padding:24px; }
+  .rounded-lg { border-radius:12px; } .rounded-xl { border-radius:16px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  @media(max-width:600px) { .grid-2,.grid-3 { grid-template-columns:1fr; } }
+  .overflow-hidden { overflow:hidden; }
+  .relative { position:relative; }
+  .truncate { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Glowing orb bg elements */
+  .orb {
+    position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; opacity:0.15;
+  }
+
+  /* Page transitions */
+  .page { animation: fadeIn 0.3s ease; }
+
+  /* Notification bell badge */
+  .notif-bell { position:relative; }
+  .notif-bell-dot { position:absolute; top:-2px; right:-2px; width:8px; height:8px; border-radius:50%; background:var(--green); border:2px solid var(--bg); }
+
+  /* Hamburger */
+  .hamburger { display:none; flex-direction:column; gap:4px; cursor:pointer; padding:8px; border:none; background:none; }
+  .hamburger span { width:20px; height:2px; background:var(--text); border-radius:2px; transition:all 0.2s; }
+  @media(max-width:768px) { .hamburger { display:flex; } }
+
+  /* Reward badge */
+  .reward-card { padding:20px; text-align:center; border-radius:16px; }
+  .reward-icon { font-size:40px; margin-bottom:12px; }
+  .reward-pts { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--amber); }
+  .reward-label { font-size:13px; color:var(--text2); }
+
+  /* input checkbox */
+  input[type=checkbox] { width:auto; cursor:pointer; accent-color:var(--green); }
+
+  /* Mapgrid lines animation */
+  .map-grid-lines {
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(61,220,132,0.08) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(61,220,132,0.08) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ——— DATA ———
+const MOCK_PICKUPS = [
+  { id:'PK001', area:'Dharampeth', type:'Organic', status:'Completed', date:'2 Apr 2026', vol:'Priya S.' },
+  { id:'PK002', area:'Sitabuldi', type:'Plastic', status:'Pending', date:'3 Apr 2026', vol:'—' },
+  { id:'PK003', area:'Civil Lines', type:'E-Waste', status:'In Progress', date:'3 Apr 2026', vol:'Rahul K.' },
+  { id:'PK004', area:'Sadar', type:'Mixed', status:'Completed', date:'1 Apr 2026', vol:'Anita M.' },
+  { id:'PK005', area:'Hingna', type:'Hazardous', status:'Scheduled', date:'4 Apr 2026', vol:'—' },
+  { id:'PK006', area:'Wardhaman Nagar', type:'Organic', status:'Completed', date:'1 Apr 2026', vol:'Suresh P.' },
+];
+const VOLUNTEERS = [
+  { name:'Priya Sharma', tasks:28, pts:1420, level:'Gold', avatar:'PS', color:'#3ddc84' },
+  { name:'Rahul Kale', tasks:22, pts:1180, level:'Gold', avatar:'RK', color:'#60b4ff' },
+  { name:'Anita Mehta', tasks:19, pts:980, level:'Silver', avatar:'AM', color:'#f5a623' },
+  { name:'Suresh Patil', tasks:15, pts:740, level:'Silver', avatar:'SP', color:'#b388ff' },
+  { name:'Kavita Joshi', tasks:11, pts:520, level:'Bronze', avatar:'KJ', color:'#ff6b6b' },
+];
+const NOTIFS = [
+  { icon:'🗂️', title:'New pickup request', sub:'Sitabuldi area — Plastic waste', time:'5m ago', color:'#3ddc84', unread:true },
+  { icon:'👤', title:'Volunteer registered', sub:'Neha Gupta joined the platform', time:'32m ago', color:'#60b4ff', unread:true },
+  { icon:'✅', title:'Pickup completed', sub:'PK001 — Dharampeth organic waste', time:'2h ago', color:'#f5a623', unread:false },
+  { icon:'⚠️', title:'Missed schedule', sub:'Hingna route — Driver unavailable', time:'4h ago', color:'#ff6b6b', unread:false },
+  { icon:'🏆', title:'Milestone reached', sub:'500 tonnes collected this month!', time:'1d ago', color:'#b388ff', unread:false },
+];
+const NAV_ITEMS = ['Home','Dashboard','Volunteers','Pickup','Admin','About'];
+
+// ——— ICONS (SVG inline) ———
+const Icon = ({name, size=16}) => {
+  const icons = {
+    sun: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+    moon: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+    bell: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+    menu: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+    x: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    arrow: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>,
+    users: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    truck: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
+    chart: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+    map: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>,
+    star: <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+    leaf: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>,
+    recycle: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>,
+    shield: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+    globe: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>,
+    mail: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+    phone: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+    award: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>,
+    settings: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    home: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+    plus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    filter: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>,
+    download: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+    trash: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>,
+    edit: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  };
+  return icons[name] || null;
+};
+
+// ——— COMPONENTS ———
+
+const Badge = ({status}) => {
+  const map = { 'Completed':'badge-green','Pending':'badge-amber','In Progress':'badge-blue','Scheduled':'badge-amber','Hazardous':'badge-red' };
+  const dots = { 'Completed':'🟢','Pending':'🟡','In Progress':'🔵','Scheduled':'🟡','Hazardous':'🔴' };
+  return <span className={`badge ${map[status]||'badge-green'}`}>{dots[status]} {status}</span>;
+};
+
+const StatCard = ({label, value, change, positive, icon, color}) => (
+  <div className="card stat-card animate-fadeUp">
+    <div className="flex justify-between items-center mb-2">
+      <span className="stat-card-label">{label}</span>
+      <div className="icon-circle" style={{background:`${color}15`}}><span style={{color}}>{icon}</span></div>
+    </div>
+    <div className="stat-card-num" style={{color}}>{value}</div>
+    {change && <div className={`stat-card-change ${positive?'up':'down'}`}>{positive?'↑':'↓'} {change}</div>}
+  </div>
+);
+
+const MiniBarChart = ({data, color}) => {
+  const max = Math.max(...data);
+  return (
+    <div className="chart-bar-wrap">
+      {data.map((v,i) => (
+        <div key={i} className="chart-bar" title={v}
+          style={{height:`${(v/max)*100}%`, background:`${color}`, opacity: 0.5+((i/data.length)*0.5)}}/>
+      ))}
+    </div>
+  );
+};
+
+// ——— PAGES ———
+
+const LandingPage = ({setPage}) => {
+  const features = [
+    { icon:'🗺️', title:'Smart Route Optimization', desc:'AI-powered routes for waste pickup vehicles, reducing fuel costs and improving coverage across all zones.', color:'#3ddc84' },
+    { icon:'📲', title:'Real-Time Tracking', desc:'Citizens track pickup status live. NGOs monitor fleet in real-time. Full transparency at every step.', color:'#60b4ff' },
+    { icon:'🤝', title:'Volunteer Coordination', desc:'Recruit, manage, and reward volunteers. Gamified tasks keep engagement high and communities motivated.', color:'#f5a623' },
+    { icon:'📊', title:'Impact Analytics', desc:'Live dashboards show tonnes collected, routes completed, CO₂ saved, and community participation metrics.', color:'#b388ff' },
+    { icon:'🔔', title:'Smart Notifications', desc:'Automated reminders for pickups, volunteer shifts, and urgent waste alerts via SMS and push.', color:'#ff6b6b' },
+    { icon:'♻️', title:'Waste Classification', desc:'Categorize plastic, organic, e-waste, and hazardous materials for proper routing and processing.', color:'#3ddc84' },
+  ];
+  const steps = [
+    { num:'01', icon:'📍', title:'Request Pickup', desc:'Submit a waste pickup request with location, type, and preferred time slot.' },
+    { num:'02', icon:'🔄', title:'Auto-Assign', desc:'System assigns the nearest available vehicle and notifies the volunteer team.' },
+    { num:'03', icon:'🚛', title:'Real-Time Tracking', desc:'Track the pickup truck live. Receive notifications at each milestone.' },
+    { num:'04', icon:'✅', title:'Confirm & Report', desc:'Pickup confirmed, impact logged, points awarded to volunteers and community.' },
+  ];
+  const partners = ['🏛️ NMC Nagpur','🌿 GreenIndia NGO','♻️ EcoFreaks','🏥 HealthFirst','🏫 NIT Nagpur'];
+  const barData = [42,58,75,63,88,95,72,105,98,115,130,142];
+
+  return (
+    <div className="page">
+      {/* Hero */}
+      <section className="hero">
+        <div className="hero-bg"/>
+        <div className="hero-grid"/>
+        <div style={{position:'absolute',top:'20%',left:'5%',width:300,height:300,background:'#3ddc84',borderRadius:'50%',filter:'blur(120px)',opacity:0.06}}/>
+        <div style={{position:'absolute',bottom:'15%',right:'5%',width:250,height:250,background:'#f5a623',borderRadius:'50%',filter:'blur(120px)',opacity:0.06}}/>
+        <div className="hero-content">
+          <div className="hero-badge animate-fadeUp delay-1">
+            <span>🌍</span> India's #1 Waste Management Platform
+          </div>
+          <h1 className="animate-fadeUp delay-2">
+            Cleaner Cities,<br/>
+            <span className="grad-text">Smarter Waste</span>
+          </h1>
+          <p className="animate-fadeUp delay-3">
+            EcoSync connects NGOs, volunteers, and communities on one platform — streamlining waste pickup, tracking impact, and building a circular economy together.
+          </p>
+          <div className="hero-btns animate-fadeUp delay-4">
+            <button className="btn-primary" onClick={()=>setPage('Pickup')}>
+              Book a Pickup &nbsp;<Icon name="arrow" size={14}/>
+            </button>
+            <button className="btn-secondary" onClick={()=>setPage('Dashboard')}>
+              View Dashboard
+            </button>
+          </div>
+          <div className="hero-stats animate-fadeUp delay-5">
+            {[['12,400+','Pickups Done'],['340+','Active Volunteers'],['2.8K','Tonnes Collected'],['48','Partner NGOs']].map(([n,l])=>(
+              <div key={l} className="hero-stat">
+                <div className="hero-stat-num">{n}</div>
+                <div className="hero-stat-label">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Partners strip */}
+      <div style={{background:'var(--bg2)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)',padding:'16px 24px',overflow:'hidden'}}>
+        <div style={{display:'flex',gap:40,alignItems:'center',justifyContent:'center',flexWrap:'wrap'}}>
+          <span style={{fontSize:11,fontWeight:600,letterSpacing:2,color:'var(--text3)',textTransform:'uppercase'}}>Trusted by</span>
+          {partners.map(p=><span key={p} style={{fontSize:13,color:'var(--text3)',fontWeight:500}}>{p}</span>)}
+        </div>
+      </div>
+
+      {/* Features */}
+      <div className="section">
+        <div className="section-label">What We Do</div>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:16}}>
+          <h2 className="section-title" style={{marginBottom:0}}>Everything you need to<br/>manage waste at scale</h2>
+          <p className="section-sub" style={{maxWidth:320,margin:0}}>One platform for NGOs, government bodies, and citizen volunteers to work in sync.</p>
+        </div>
+        <div className="features-grid">
+          {features.map((f,i)=>(
+            <div key={f.title} className={`card feature-card animate-fadeUp delay-${(i%5)+1}`}>
+              <div style={{background:`${f.color}15`,position:'absolute',top:-20,right:-20,width:120,height:120,borderRadius:'50%',filter:'blur(40px)'}}/>
+              <div className="feature-icon" style={{background:`${f.color}15`,color:f.color}}>{f.icon}</div>
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* How it works */}
+      <div style={{background:'var(--bg2)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)',padding:'80px 0'}}>
+        <div className="section" style={{paddingTop:0,paddingBottom:0}}>
+          <div className="section-label">How It Works</div>
+          <h2 className="section-title">From request to<br/>completion in minutes</h2>
+          <div className="steps-grid">
+            {steps.map((s,i)=>(
+              <div key={s.num} className="card step-card">
+                <div className="step-num">{s.num}</div>
+                <div className="step-icon">{s.icon}</div>
+                <h3>{s.title}</h3>
+                <p>{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Impact chart */}
+      <div className="section">
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:40,alignItems:'center'}}>
+          <div>
+            <div className="section-label">Our Impact</div>
+            <h2 className="section-title">Growing stronger<br/>every month</h2>
+            <p className="section-sub" style={{margin:'0 0 24px'}}>Real-time data from our network of volunteers and NGO partners across Nagpur and beyond.</p>
+            <div style={{display:'flex',flexDirection:'column',gap:12}}>
+              {[['♻️','12,400 pickups','completed this year'],['🌱','2,840 tonnes','of waste diverted from landfills'],['👥','340 volunteers','active across 12 wards'],['💚','₹1.2L','saved in fuel with route optimization']].map(([icon,bold,rest])=>(
+                <div key={bold} style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div style={{width:36,height:36,background:'rgba(61,220,132,0.1)',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0}}>{icon}</div>
+                  <div><span style={{fontFamily:'Syne',fontWeight:700,color:'var(--green)'}}>{bold}</span> <span style={{color:'var(--text2)',fontSize:14}}>{rest}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card" style={{padding:24}}>
+            <div style={{fontSize:13,color:'var(--text3)',marginBottom:4,fontWeight:500}}>Tonnes collected (2025–2026)</div>
+            <div style={{fontFamily:'Syne',fontSize:32,fontWeight:800,color:'var(--green)',marginBottom:16}}>2,840 T</div>
+            <MiniBarChart data={barData} color="#3ddc84"/>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:8}}>
+              {['May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'].map(m=>(
+                <span key={m} style={{fontSize:10,color:'var(--text3)'}}>{m}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div style={{padding:'0 24px 80px'}}>
+        <div className="cta-banner">
+          <div className="section-label" style={{marginBottom:12}}>Join the Movement</div>
+          <h2 style={{fontFamily:'Syne',fontSize:'clamp(28px,4vw,48px)',fontWeight:800,marginBottom:16,position:'relative'}}>
+            Ready to make your city cleaner?
+          </h2>
+          <p style={{color:'var(--text2)',fontSize:16,marginBottom:32,position:'relative',maxWidth:500,margin:'0 auto 32px'}}>
+            Whether you're an NGO, a volunteer, or a citizen — there's a role for you in the EcoSync network.
+          </p>
+          <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap',position:'relative'}}>
+            <button className="btn-primary" onClick={()=>setPage('Volunteers')}>Become a Volunteer</button>
+            <button className="btn-secondary" onClick={()=>setPage('About')}>Contact Us</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ——— DASHBOARD ———
+const DashboardPage = ({sidebarOpen, setSidebarOpen}) => {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [showNotifs, setShowNotifs] = useState(false);
+
+  const tabs = [
+    {id:'overview',label:'Overview',icon:'📊'},
+    {id:'pickups',label:'Pickups',icon:'🚛'},
+    {id:'notifs',label:'Notifications',icon:'🔔'},
+  ];
+
+  return (
+    <div>
+      <div className={`sidebar ${sidebarOpen?'open':''}`}>
+        <div style={{marginBottom:24}}>
+          <div style={{fontSize:11,fontWeight:600,letterSpacing:1.5,color:'var(--text3)',marginBottom:12,textTransform:'uppercase'}}>Navigation</div>
+          {[{icon:'🏠',label:'Overview',id:'overview'},{icon:'🚛',label:'Pickups',id:'pickups'},{icon:'📍',label:'Routes'},{icon:'📊',label:'Analytics'},{icon:'🔔',label:'Notifications',id:'notifs'}].map(item=>(
+            <button key={item.label} className={`sidebar-item ${activeTab===item.id?'active':''}`}
+              onClick={()=>{ setActiveTab(item.id||''); setSidebarOpen&&setSidebarOpen(false); }}>
+              <span>{item.icon}</span> {item.label}
+            </button>
+          ))}
+        </div>
+        <div>
+          <div style={{fontSize:11,fontWeight:600,letterSpacing:1.5,color:'var(--text3)',marginBottom:12,textTransform:'uppercase'}}>Management</div>
+          {[{icon:'👥',label:'Volunteers'},{icon:'🗂️',label:'Reports'},{icon:'⚙️',label:'Settings'}].map(item=>(
+            <button key={item.label} className="sidebar-item"><span>{item.icon}</span> {item.label}</button>
+          ))}
+        </div>
+        <div style={{marginTop:'auto',paddingTop:24,borderTop:'1px solid var(--border)'}}>
+          <div style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderRadius:10,background:'var(--bg3)'}}>
+            <div className="avatar" style={{background:'var(--green2)',width:32,height:32,fontSize:12}}>NG</div>
+            <div>
+              <div style={{fontSize:13,fontWeight:600}}>Nagpur NGO</div>
+              <div style={{fontSize:11,color:'var(--text3)'}}>Admin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="main-content">
+        {/* Tabs */}
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:24,flexWrap:'wrap',gap:12}}>
+          <div>
+            <h1 style={{fontFamily:'Syne',fontSize:24,fontWeight:800}}>
+              {activeTab==='overview'?'Dashboard':activeTab==='pickups'?'Pickup Requests':'Notifications'}
+            </h1>
+            <p style={{color:'var(--text3)',fontSize:13,marginTop:2}}>
+              {activeTab==='overview'?'Overview for April 2026':'Real-time data'}
+            </p>
+          </div>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            {tabs.map(t=>(
+              <button key={t.id} onClick={()=>setActiveTab(t.id)}
+                className={`btn-secondary btn-sm`} style={{borderColor: activeTab===t.id?'var(--green)':'',color:activeTab===t.id?'var(--green)':''}}>
+                {t.icon} {t.label}
+              </button>
+            ))}
+            <button className="btn-primary btn-sm"><Icon name="plus" size={12}/> New Request</button>
+          </div>
+        </div>
+
+        {activeTab==='overview' && (
+          <>
+            <div className="stats-grid">
+              <StatCard label="TOTAL PICKUPS" value="12,420" change="12% this month" positive={true} icon="🚛" color="#3ddc84"/>
+              <StatCard label="ACTIVE VOLUNTEERS" value="342" change="8 joined today" positive={true} icon="👥" color="#60b4ff"/>
+              <StatCard label="TONNES COLLECTED" value="2,840" change="vs 2,310 last month" positive={true} icon="♻️" color="#f5a623"/>
+              <StatCard label="PENDING REQUESTS" value="47" change="3 urgent" positive={false} icon="⏳" color="#ff6b6b"/>
+            </div>
+
+            <div className="grid-2" style={{marginBottom:20}}>
+              <div className="card p-6">
+                <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:4}}>Waste by Category</div>
+                <div style={{color:'var(--text3)',fontSize:12,marginBottom:16}}>This month breakdown</div>
+                {[['Organic',68,'#3ddc84'],['Plastic',45,'#60b4ff'],['E-Waste',22,'#b388ff'],['Hazardous',12,'#ff6b6b']].map(([label,pct,color])=>(
+                  <div key={label} style={{marginBottom:12}}>
+                    <div style={{display:'flex',justifyContent:'space-between',fontSize:13,marginBottom:6}}>
+                      <span style={{color:'var(--text2)'}}>{label}</span>
+                      <span style={{color,fontWeight:700}}>{pct}%</span>
+                    </div>
+                    <div className="progress-bar">
+                      <div className="progress-fill" style={{width:`${pct}%`,background:color}}/>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="card p-6">
+                <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:4}}>Monthly Trend</div>
+                <div style={{color:'var(--text3)',fontSize:12,marginBottom:8}}>Pickups completed</div>
+                <MiniBarChart data={[62,75,88,70,95,110,98,120,115,135,128,145]} color="#3ddc84"/>
+                <div style={{display:'flex',gap:16,marginTop:16}}>
+                  <div><div style={{fontFamily:'Syne',fontWeight:800,fontSize:20,color:'var(--green)'}}>145</div><div style={{fontSize:11,color:'var(--text3)'}}>This month</div></div>
+                  <div><div style={{fontFamily:'Syne',fontWeight:800,fontSize:20,color:'var(--text2)'}}>128</div><div style={{fontSize:11,color:'var(--text3)'}}>Last month</div></div>
+                  <div><div style={{fontFamily:'Syne',fontWeight:800,fontSize:20,color:'var(--amber)'}}>↑13%</div><div style={{fontSize:11,color:'var(--text3)'}}>Growth</div></div>
+                </div>
+              </div>
+            </div>
+
+            {/* Recent pickups mini */}
+            <div className="card" style={{padding:'20px 24px'}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+                <div style={{fontFamily:'Syne',fontWeight:700}}>Recent Pickups</div>
+                <button className="btn-secondary btn-sm" onClick={()=>setActiveTab('pickups')}>View all</button>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>ID</th><th>Area</th><th>Type</th><th>Status</th><th>Volunteer</th></tr></thead>
+                  <tbody>
+                    {MOCK_PICKUPS.slice(0,4).map(r=>(
+                      <tr key={r.id}>
+                        <td style={{fontFamily:'Syne',fontSize:12,color:'var(--text3)'}}>{r.id}</td>
+                        <td style={{fontWeight:500}}>{r.area}</td>
+                        <td><span className="tag">{r.type}</span></td>
+                        <td><Badge status={r.status}/></td>
+                        <td style={{color:'var(--text2)',fontSize:13}}>{r.vol}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab==='pickups' && (
+          <div className="card" style={{overflow:'hidden'}}>
+            <div style={{padding:'16px 24px',borderBottom:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+              <div style={{fontFamily:'Syne',fontWeight:700}}>All Pickup Requests</div>
+              <div style={{display:'flex',gap:8}}>
+                <button className="btn-secondary btn-sm"><Icon name="filter" size={12}/> Filter</button>
+                <button className="btn-secondary btn-sm"><Icon name="download" size={12}/> Export</button>
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Area</th><th>Waste Type</th><th>Status</th><th>Date</th><th>Volunteer</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {MOCK_PICKUPS.map(r=>(
+                    <tr key={r.id}>
+                      <td style={{fontFamily:'Syne',fontSize:12,color:'var(--green)',fontWeight:700}}>{r.id}</td>
+                      <td style={{fontWeight:500}}>{r.area}</td>
+                      <td><span className="tag">{r.type}</span></td>
+                      <td><Badge status={r.status}/></td>
+                      <td style={{color:'var(--text2)',fontSize:13}}>{r.date}</td>
+                      <td style={{color:'var(--text2)',fontSize:13}}>{r.vol}</td>
+                      <td>
+                        <div style={{display:'flex',gap:6}}>
+                          <button className="btn-secondary btn-sm" style={{padding:'4px 8px'}}><Icon name="edit" size={12}/></button>
+                          <button className="btn-secondary btn-sm" style={{padding:'4px 8px',borderColor:'rgba(255,107,107,0.3)',color:'var(--red)'}}><Icon name="trash" size={12}/></button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {activeTab==='notifs' && (
+          <div className="card" style={{padding:24}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+              <div style={{fontFamily:'Syne',fontWeight:700}}>Notifications</div>
+              <button className="btn-secondary btn-sm">Mark all read</button>
+            </div>
+            {NOTIFS.map((n,i)=>(
+              <div key={i} className="notif-item" style={{background:n.unread?'rgba(61,220,132,0.03)':'transparent',borderRadius:10,margin:'0 -8px',padding:'16px 8px',borderBottom:'1px solid rgba(42,74,53,0.4)'}}>
+                <div className="notif-icon" style={{background:`${n.color}15`,color:n.color}}>{n.icon}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:14,marginBottom:2}}>{n.title}</div>
+                  <div style={{fontSize:13,color:'var(--text2)'}}>{n.sub}</div>
+                </div>
+                <div style={{fontSize:11,color:'var(--text3)',flexShrink:0}}>{n.time}</div>
+                {n.unread && <div style={{width:8,height:8,borderRadius:'50%',background:'var(--green)',flexShrink:0,marginTop:4}}/>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ——— VOLUNTEERS ———
+const VolunteersPage = () => {
+  const [tab, setTab] = useState('tasks');
+  const tasks = [
+    { id:'T01', title:'Dharampeth Morning Route', type:'Pickup', pts:80, deadline:'Today 8AM', volunteers:3, status:'Open' },
+    { id:'T02', title:'Sitabuldi Awareness Drive', type:'Education', pts:60, deadline:'Tomorrow', volunteers:8, status:'Open' },
+    { id:'T03', title:'Civil Lines E-Waste Collection', type:'E-Waste', pts:120, deadline:'Sat 7AM', volunteers:2, status:'Full' },
+    { id:'T04', title:'River Cleanup — Nag River', type:'Cleanup', pts:150, deadline:'Sun 6AM', volunteers:15, status:'Open' },
+  ];
+  const levels = [
+    { level:'Bronze', pts:'0–499', color:'#cd7f32', icon:'🥉', perks:'Recognition badge + 10% discount at eco-stores' },
+    { level:'Silver', pts:'500–999', color:'#aaa', icon:'🥈', perks:'All Bronze + priority task selection + t-shirt' },
+    { level:'Gold', pts:'1000+', color:'#f5a623', icon:'🥇', perks:'All Silver + NGO certification + cash vouchers' },
+  ];
+  const [registered, setRegistered] = useState(false);
+  const [form, setForm] = useState({name:'',email:'',phone:'',area:'',skill:''});
+
+  return (
+    <div className="page">
+      <div style={{background:'var(--bg2)',borderBottom:'1px solid var(--border)',padding:'80px 24px 40px'}}>
+        <div style={{maxWidth:1200,margin:'0 auto'}}>
+          <div className="section-label">Join the Movement</div>
+          <h1 style={{fontFamily:'Syne',fontSize:'clamp(32px,5vw,52px)',fontWeight:800,marginBottom:12}}>
+            Volunteer with <span className="grad-text">EcoSync</span>
+          </h1>
+          <p style={{color:'var(--text2)',fontSize:16,maxWidth:500}}>Earn points, build skills, and make a real impact in your community. Every pickup counts.</p>
+        </div>
+      </div>
+
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'40px 24px'}}>
+        {/* Tabs */}
+        <div className="admin-tabs" style={{marginBottom:32}}>
+          {[['tasks','🎯 Tasks'],['leaderboard','🏆 Leaderboard'],['rewards','🎖️ Rewards'],['join','✍️ Register']].map(([id,label])=>(
+            <button key={id} className={`admin-tab ${tab===id?'active':''}`} onClick={()=>setTab(id)}>{label}</button>
+          ))}
+        </div>
+
+        {tab==='tasks' && (
+          <div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20,flexWrap:'wrap',gap:12}}>
+              <h2 style={{fontFamily:'Syne',fontWeight:700,fontSize:20}}>Available Tasks</h2>
+              <div style={{display:'flex',gap:8}}>
+                <button className="btn-secondary btn-sm"><Icon name="filter" size={12}/> Filter</button>
+              </div>
+            </div>
+            <div style={{display:'flex',flexDirection:'column',gap:12}}>
+              {tasks.map(t=>(
+                <div key={t.id} className="card" style={{padding:20,display:'flex',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+                  <div style={{flex:1}}>
+                    <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:6,flexWrap:'wrap'}}>
+                      <span style={{fontFamily:'Syne',fontWeight:700,fontSize:15}}>{t.title}</span>
+                      <span className="tag">{t.type}</span>
+                      <span className={`badge ${t.status==='Open'?'badge-green':'badge-red'}`}>● {t.status}</span>
+                    </div>
+                    <div style={{display:'flex',gap:16,fontSize:13,color:'var(--text3)',flexWrap:'wrap'}}>
+                      <span>⏰ {t.deadline}</span>
+                      <span>👥 {t.volunteers} volunteers needed</span>
+                      <span style={{color:'var(--amber)',fontWeight:600}}>+{t.pts} pts</span>
+                    </div>
+                  </div>
+                  <button className={`btn-primary btn-sm ${t.status==='Full'?'':'btn-primary'}`}
+                    style={t.status==='Full'?{background:'var(--bg3)',color:'var(--text3)',cursor:'not-allowed'}:{}}
+                    disabled={t.status==='Full'}>
+                    {t.status==='Full'?'Full':'Sign Up'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab==='leaderboard' && (
+          <div style={{maxWidth:600}}>
+            <h2 style={{fontFamily:'Syne',fontWeight:700,fontSize:20,marginBottom:20}}>Top Volunteers — April 2026</h2>
+            {VOLUNTEERS.map((v,i)=>(
+              <div key={v.name} className="leaderboard-item">
+                <div className="rank-badge" style={{background: i===0?'rgba(245,166,35,0.2)':i===1?'rgba(200,200,200,0.15)':'rgba(205,127,50,0.15)',color: i===0?'#f5a623':i===1?'#aaa':'#cd7f32'}}>
+                  {i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}
+                </div>
+                <div className="avatar" style={{background:v.color}}>{v.avatar}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:14}}>{v.name}</div>
+                  <div style={{fontSize:12,color:'var(--text3)'}}>{v.tasks} tasks completed</div>
+                </div>
+                <span className="point-pill">⚡ {v.pts} pts</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab==='rewards' && (
+          <div>
+            <h2 style={{fontFamily:'Syne',fontWeight:700,fontSize:20,marginBottom:8}}>Rewards & Levels</h2>
+            <p style={{color:'var(--text2)',fontSize:14,marginBottom:24}}>Earn points with every task. Level up to unlock better perks.</p>
+            <div className="grid-3" style={{marginBottom:32}}>
+              {levels.map(l=>(
+                <div key={l.level} className="card reward-card">
+                  <div className="reward-icon">{l.icon}</div>
+                  <div style={{fontFamily:'Syne',fontWeight:800,fontSize:18,marginBottom:4,color:l.color}}>{l.level}</div>
+                  <div style={{fontSize:12,color:'var(--text3)',marginBottom:12}}>{l.pts} points</div>
+                  <p style={{fontSize:13,color:'var(--text2)',lineHeight:1.6}}>{l.perks}</p>
+                </div>
+              ))}
+            </div>
+            <div className="card" style={{padding:24}}>
+              <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:4}}>Your Progress (Demo)</div>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:13,color:'var(--text2)',marginBottom:8}}>
+                <span>Silver — 740 pts</span><span>Gold at 1000 pts</span>
+              </div>
+              <div className="progress-bar" style={{height:10}}>
+                <div className="progress-fill" style={{width:'74%',background:'linear-gradient(90deg,#aaa,#f5a623)'}}/>
+              </div>
+              <p style={{fontSize:13,color:'var(--text3)',marginTop:8}}>260 more points to reach Gold level! 🚀</p>
+            </div>
+          </div>
+        )}
+
+        {tab==='join' && (
+          <div style={{maxWidth:560}}>
+            {registered ? (
+              <div className="card" style={{padding:40,textAlign:'center'}}>
+                <div style={{fontSize:56,marginBottom:16}}>🎉</div>
+                <h2 style={{fontFamily:'Syne',fontWeight:800,marginBottom:8}}>Welcome to EcoSync!</h2>
+                <p style={{color:'var(--text2)',marginBottom:24}}>You've successfully registered as a volunteer. We'll be in touch with your first task soon.</p>
+                <div style={{background:'rgba(61,220,132,0.1)',border:'1px solid rgba(61,220,132,0.3)',borderRadius:12,padding:'12px 20px',display:'inline-flex',gap:8,alignItems:'center'}}>
+                  <span style={{color:'var(--green)',fontWeight:700}}>🌱 Starting Points: +50 pts</span>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h2 style={{fontFamily:'Syne',fontWeight:700,fontSize:20,marginBottom:20}}>Volunteer Registration</h2>
+                <div className="card" style={{padding:24}}>
+                  <div className="form-section-title">Personal Details</div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Full Name *</label>
+                      <input placeholder="Priya Sharma" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/>
+                    </div>
+                    <div className="form-group">
+                      <label>Email *</label>
+                      <input type="email" placeholder="priya@email.com" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/>
+                    </div>
+                  </div>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Phone *</label>
+                      <input placeholder="+91 98765 43210" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
+                    </div>
+                    <div className="form-group">
+                      <label>Your Area / Ward</label>
+                      <input placeholder="e.g. Dharampeth" value={form.area} onChange={e=>setForm({...form,area:e.target.value})}/>
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label>Primary Skill</label>
+                    <select value={form.skill} onChange={e=>setForm({...form,skill:e.target.value})}>
+                      <option value="">Select a skill</option>
+                      <option>Driving / Transport</option>
+                      <option>Community Outreach</option>
+                      <option>Waste Sorting</option>
+                      <option>Data & Admin</option>
+                      <option>Social Media</option>
+                    </select>
+                  </div>
+                  <div className="form-group" style={{display:'flex',gap:10,alignItems:'flex-start'}}>
+                    <input type="checkbox" id="terms" style={{marginTop:3}}/>
+                    <label htmlFor="terms" style={{cursor:'pointer',fontWeight:400}}>I agree to the EcoSync Volunteer Code of Conduct and Terms of Service.</label>
+                  </div>
+                  <button className="btn-primary w-full" onClick={()=>setRegistered(true)}>Register as Volunteer 🌱</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ——— PICKUP ———
+const PickupPage = () => {
+  const [step, setStep] = useState(1);
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({name:'',phone:'',address:'',area:'',type:'',qty:'',date:'',time:'',notes:''});
+
+  const wasteTypes = [
+    { id:'organic', label:'Organic / Food', icon:'🥗', color:'#3ddc84' },
+    { id:'plastic', label:'Plastic / Metal', icon:'🧴', color:'#60b4ff' },
+    { id:'ewaste', label:'E-Waste', icon:'💻', color:'#b388ff' },
+    { id:'hazardous', label:'Hazardous', icon:'⚠️', color:'#ff6b6b' },
+    { id:'mixed', label:'Mixed Waste', icon:'🗑️', color:'#f5a623' },
+  ];
+
+  if (submitted) return (
+    <div className="page" style={{minHeight:'100vh',paddingTop:120,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div className="card" style={{padding:48,textAlign:'center',maxWidth:480,margin:'0 24px'}}>
+        <div style={{fontSize:64,marginBottom:16,animation:'float 3s ease-in-out infinite'}}>🚛</div>
+        <h2 style={{fontFamily:'Syne',fontWeight:800,fontSize:24,marginBottom:8}}>Pickup Scheduled!</h2>
+        <p style={{color:'var(--text2)',marginBottom:24}}>Your waste pickup request has been logged. You'll receive a confirmation SMS shortly.</p>
+        <div style={{background:'rgba(61,220,132,0.08)',border:'1px solid rgba(61,220,132,0.25)',borderRadius:12,padding:16,marginBottom:24}}>
+          <div style={{fontSize:12,color:'var(--text3)',marginBottom:4}}>Booking Reference</div>
+          <div style={{fontFamily:'Syne',fontWeight:800,fontSize:20,color:'var(--green)'}}>PK{Math.floor(Math.random()*9000+1000)}</div>
+        </div>
+        <button className="btn-primary" onClick={()=>{ setSubmitted(false); setStep(1); setForm({name:'',phone:'',address:'',area:'',type:'',qty:'',date:'',time:'',notes:''}); }}>
+          Book Another
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="page">
+      <div style={{background:'var(--bg2)',borderBottom:'1px solid var(--border)',padding:'80px 24px 40px'}}>
+        <div style={{maxWidth:1200,margin:'0 auto'}}>
+          <div className="section-label">Book a Pickup</div>
+          <h1 style={{fontFamily:'Syne',fontSize:'clamp(28px,5vw,48px)',fontWeight:800,marginBottom:12}}>Schedule Waste Collection</h1>
+          <p style={{color:'var(--text2)',fontSize:15}}>Free service for Nagpur residents. Our team arrives within 24 hours of your preferred slot.</p>
+        </div>
+      </div>
+
+      <div style={{maxWidth:900,margin:'0 auto',padding:'40px 24px'}}>
+        {/* Steps indicator */}
+        <div style={{display:'flex',gap:0,marginBottom:40,maxWidth:500}}>
+          {[1,2,3].map(s=>(
+            <div key={s} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:6}}>
+              <div style={{width:32,height:32,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Syne',fontWeight:700,fontSize:13,
+                background: step>=s?'var(--green2)':'var(--bg3)', color: step>=s?'#0d1a12':'var(--text3)',
+                border: step===s?'none':'1px solid var(--border)', transition:'all 0.3s'}}>
+                {step>s?<Icon name="check" size={14}/>:s}
+              </div>
+              <div style={{fontSize:11,color:step>=s?'var(--green)':'var(--text3)',fontWeight:step===s?600:400,textAlign:'center'}}>
+                {s===1?'Your Details':s===2?'Waste Info':'Schedule'}
+              </div>
+              {s<3 && <div style={{position:'absolute',display:'none'}}/>}
+            </div>
+          ))}
+        </div>
+
+        <div style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:24,alignItems:'start'}}>
+          <div className="card" style={{padding:28}}>
+            {step===1 && (
+              <>
+                <div className="form-section-title">📋 Your Details</div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Full Name *</label>
+                    <input placeholder="Raj Desai" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/>
+                  </div>
+                  <div className="form-group">
+                    <label>Phone Number *</label>
+                    <input placeholder="+91 98765 43210" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label>Pickup Address *</label>
+                  <textarea placeholder="House/Plot no, Street, Landmark..." style={{height:80}} value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/>
+                </div>
+                <div className="form-group">
+                  <label>Area / Ward</label>
+                  <select value={form.area} onChange={e=>setForm({...form,area:e.target.value})}>
+                    <option value="">Select area</option>
+                    {['Dharampeth','Sitabuldi','Civil Lines','Sadar','Hingna','Wardhaman Nagar','Manewada','Ambazari'].map(a=><option key={a}>{a}</option>)}
+                  </select>
+                </div>
+                <button className="btn-primary" onClick={()=>setStep(2)} style={{marginTop:8}}>Continue →</button>
+              </>
+            )}
+            {step===2 && (
+              <>
+                <div className="form-section-title">♻️ Waste Details</div>
+                <label style={{marginBottom:10}}>Waste Type *</label>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:10,marginBottom:20}}>
+                  {wasteTypes.map(w=>(
+                    <div key={w.id} onClick={()=>setForm({...form,type:w.id})}
+                      style={{padding:'14px 12px',borderRadius:12,border:`2px solid ${form.type===w.id?w.color:'var(--border)'}`,
+                        background:form.type===w.id?`${w.color}10`:'var(--bg3)',cursor:'pointer',textAlign:'center',transition:'all 0.2s'}}>
+                      <div style={{fontSize:24,marginBottom:4}}>{w.icon}</div>
+                      <div style={{fontSize:12,fontWeight:600,color:form.type===w.id?w.color:'var(--text2)'}}>{w.label}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="form-group">
+                  <label>Approximate Quantity</label>
+                  <select value={form.qty} onChange={e=>setForm({...form,qty:e.target.value})}>
+                    <option value="">Select quantity</option>
+                    <option>Small (1–5 kg)</option>
+                    <option>Medium (5–20 kg)</option>
+                    <option>Large (20–100 kg)</option>
+                    <option>Bulk (100+ kg / commercial)</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Additional Notes</label>
+                  <textarea placeholder="Any special instructions, access codes, etc." value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/>
+                </div>
+                <div style={{display:'flex',gap:10}}>
+                  <button className="btn-secondary" onClick={()=>setStep(1)}>← Back</button>
+                  <button className="btn-primary" onClick={()=>setStep(3)}>Continue →</button>
+                </div>
+              </>
+            )}
+            {step===3 && (
+              <>
+                <div className="form-section-title">📅 Schedule</div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Preferred Date *</label>
+                    <input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/>
+                  </div>
+                  <div className="form-group">
+                    <label>Preferred Time Slot</label>
+                    <select value={form.time} onChange={e=>setForm({...form,time:e.target.value})}>
+                      <option value="">Select slot</option>
+                      <option>Morning (6–9 AM)</option>
+                      <option>Late Morning (9–12 PM)</option>
+                      <option>Afternoon (12–3 PM)</option>
+                      <option>Evening (3–6 PM)</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="map-placeholder" style={{marginBottom:20}}>
+                  <div className="map-grid-lines"/>
+                  <div style={{position:'relative',textAlign:'center'}}>
+                    <div style={{fontSize:32,marginBottom:8}}>🗺️</div>
+                    <div style={{fontFamily:'Syne',fontWeight:600,fontSize:14}}>Location Preview</div>
+                    <div style={{fontSize:12,color:'var(--text3)',marginTop:4}}>Map integration available in production</div>
+                  </div>
+                  <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:16,height:16,background:'var(--green)',borderRadius:'50%',boxShadow:'0 0 0 6px rgba(61,220,132,0.2)',animation:'ripple 2s ease infinite'}}/>
+                </div>
+                <div style={{display:'flex',gap:10}}>
+                  <button className="btn-secondary" onClick={()=>setStep(2)}>← Back</button>
+                  <button className="btn-primary" onClick={()=>setSubmitted(true)} style={{flex:1}}>🚛 Confirm Pickup</button>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Sidebar summary */}
+          <div>
+            <div className="card" style={{padding:20,marginBottom:16}}>
+              <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:12,fontSize:14}}>Booking Summary</div>
+              {[['📍 Area',form.area||'—'],['♻️ Type',form.type?(wasteTypes.find(w=>w.id===form.type)?.label||'—'):'—'],['📦 Qty',form.qty||'—'],['📅 Date',form.date||'—'],['⏰ Time',form.time||'—']].map(([label,val])=>(
+                <div key={label} style={{display:'flex',justifyContent:'space-between',fontSize:13,padding:'8px 0',borderBottom:'1px solid rgba(42,74,53,0.3)'}}>
+                  <span style={{color:'var(--text3)'}}>{label}</span>
+                  <span style={{color: val==='—'?'var(--text3)':'var(--text)',fontWeight:val==='—'?400:500}}>{val}</span>
+                </div>
+              ))}
+              <div style={{marginTop:12,fontSize:12,color:'var(--green)',background:'rgba(61,220,132,0.08)',borderRadius:8,padding:'8px 10px',display:'flex',gap:6,alignItems:'center'}}>
+                ✅ This service is <strong>free</strong> for all Nagpur residents
+              </div>
+            </div>
+            <div className="card" style={{padding:16}}>
+              <div style={{fontFamily:'Syne',fontWeight:700,fontSize:13,marginBottom:8}}>🕐 Expected Timeline</div>
+              {[['Request submitted','Instant'],['Assignment','Within 2 hours'],['Pickup arrival','Your chosen slot'],['Completion report','After pickup']].map(([label,time])=>(
+                <div key={label} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'6px 0',color:'var(--text2)'}}>
+                  <span>{label}</span><span style={{color:'var(--amber)',fontWeight:600}}>{time}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ——— ADMIN ———
+const AdminPage = () => {
+  const [tab, setTab] = useState('overview');
+  return (
+    <div className="page">
+      <div style={{background:'var(--bg2)',borderBottom:'1px solid var(--border)',padding:'80px 24px 40px'}}>
+        <div style={{maxWidth:1200,margin:'0 auto',display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:16}}>
+          <div>
+            <div style={{display:'inline-flex',gap:6,alignItems:'center',background:'rgba(255,107,107,0.1)',border:'1px solid rgba(255,107,107,0.3)',borderRadius:50,padding:'4px 12px',fontSize:12,color:'var(--red)',marginBottom:12}}>
+              🔐 Admin Access
+            </div>
+            <h1 style={{fontFamily:'Syne',fontSize:'clamp(28px,5vw,44px)',fontWeight:800}}>Admin Panel</h1>
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn-secondary btn-sm">Export Data</button>
+            <button className="btn-amber btn-sm">+ Add NGO Partner</button>
+          </div>
+        </div>
+      </div>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'32px 24px'}}>
+        <div className="admin-tabs">
+          {[['overview','📊 Overview'],['users','👥 Users'],['ngos','🏛️ NGOs'],['settings','⚙️ Settings']].map(([id,label])=>(
+            <button key={id} className={`admin-tab ${tab===id?'active':''}`} onClick={()=>setTab(id)}>{label}</button>
+          ))}
+        </div>
+
+        {tab==='overview' && (
+          <>
+            <div className="stats-grid" style={{marginBottom:24}}>
+              <StatCard label="TOTAL USERS" value="4,821" change="120 this week" positive={true} icon="👤" color="#60b4ff"/>
+              <StatCard label="NGO PARTNERS" value="48" change="3 pending approval" positive={true} icon="🏛️" color="#b388ff"/>
+              <StatCard label="PLATFORM REVENUE" value="₹0" change="Free public service" positive={true} icon="💚" color="#3ddc84"/>
+              <StatCard label="SYSTEM UPTIME" value="99.8%" change="Last 30 days" positive={true} icon="⚡" color="#f5a623"/>
+            </div>
+            <div className="grid-2">
+              <div className="card" style={{padding:24}}>
+                <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:16}}>Recent User Signups</div>
+                {[{name:'Neha Gupta',role:'Volunteer',time:'5m ago',color:'#3ddc84'},{name:'GreenAct NGO',role:'NGO Partner',time:'1h ago',color:'#b388ff'},{name:'Rohit Pawar',role:'Citizen',time:'2h ago',color:'#60b4ff'},{name:'Clean Nagpur',role:'NGO Partner',time:'5h ago',color:'#f5a623'}].map(u=>(
+                  <div key={u.name} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',borderBottom:'1px solid rgba(42,74,53,0.3)'}}>
+                    <div className="avatar" style={{background:u.color,width:32,height:32,fontSize:11}}>{u.name[0]+u.name.split(' ')[1]?.[0]}</div>
+                    <div style={{flex:1}}>
+                      <div style={{fontWeight:600,fontSize:13}}>{u.name}</div>
+                      <div style={{fontSize:11,color:'var(--text3)'}}>{u.role}</div>
+                    </div>
+                    <span style={{fontSize:11,color:'var(--text3)'}}>{u.time}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="card" style={{padding:24}}>
+                <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:16}}>Pending Approvals</div>
+                {[{name:'EcoWarriors NGO',type:'NGO Registration',status:'Awaiting docs'},{name:'PK007 — Manewada',type:'Pickup Request',status:'Unassigned'},{name:'Bulk pickup — Hospital',type:'Commercial Request',status:'Review needed'}].map(p=>(
+                  <div key={p.name} style={{padding:'12px',borderRadius:10,background:'var(--bg3)',border:'1px solid var(--border)',marginBottom:8}}>
+                    <div style={{fontWeight:600,fontSize:13,marginBottom:2}}>{p.name}</div>
+                    <div style={{fontSize:11,color:'var(--text3)',marginBottom:8}}>{p.type} · {p.status}</div>
+                    <div style={{display:'flex',gap:6}}>
+                      <button className="btn-primary btn-sm" style={{fontSize:11,padding:'4px 10px'}}>Approve</button>
+                      <button className="btn-secondary btn-sm" style={{fontSize:11,padding:'4px 10px',borderColor:'rgba(255,107,107,0.3)',color:'var(--red)'}}>Reject</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab==='users' && (
+          <div className="card" style={{overflow:'hidden'}}>
+            <div style={{padding:'16px 24px',borderBottom:'1px solid var(--border)',display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+              <input placeholder="Search users..." style={{width:'auto',padding:'8px 14px',fontSize:13}}/>
+              <div style={{display:'flex',gap:8}}>
+                <button className="btn-secondary btn-sm">Filter by Role</button>
+                <button className="btn-primary btn-sm">+ Invite User</button>
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>User</th><th>Role</th><th>Area</th><th>Tasks</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {[{name:'Priya Sharma',role:'Volunteer',area:'Dharampeth',tasks:28,active:true},{name:'Rahul Kale',role:'Volunteer',area:'Civil Lines',tasks:22,active:true},{name:'GreenAct NGO',role:'NGO Admin',area:'Citywide',tasks:'-',active:true},{name:'Anita Mehta',role:'Volunteer',area:'Sadar',tasks:19,active:false}].map(u=>(
+                    <tr key={u.name}>
+                      <td>
+                        <div style={{display:'flex',alignItems:'center',gap:10}}>
+                          <div className="avatar" style={{background:'var(--green2)',width:28,height:28,fontSize:10}}>{u.name.split(' ').map(n=>n[0]).join('')}</div>
+                          <span style={{fontWeight:500}}>{u.name}</span>
+                        </div>
+                      </td>
+                      <td><span className="tag">{u.role}</span></td>
+                      <td style={{color:'var(--text2)',fontSize:13}}>{u.area}</td>
+                      <td style={{fontFamily:'Syne',fontWeight:700,color:'var(--amber)'}}>{u.tasks}</td>
+                      <td><Badge status={u.active?'Completed':'Pending'}/></td>
+                      <td>
+                        <div style={{display:'flex',gap:6}}>
+                          <button className="btn-secondary btn-sm" style={{padding:'4px 8px'}}><Icon name="edit" size={12}/></button>
+                          <button className="btn-secondary btn-sm" style={{padding:'4px 8px',borderColor:'rgba(255,107,107,0.3)',color:'var(--red)'}}><Icon name="trash" size={12}/></button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {tab==='ngos' && (
+          <div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
+              {[{name:'GreenIndia Foundation',area:'Central Nagpur',status:'Active',pickups:245,color:'#3ddc84'},{name:'EcoFreaks Collective',area:'North Nagpur',status:'Active',pickups:189,color:'#60b4ff'},{name:'CleanAct Society',area:'South Nagpur',status:'Pending',pickups:0,color:'#f5a623'},{name:'UrbanGreen NGO',area:'East Nagpur',status:'Active',pickups:127,color:'#b388ff'}].map(n=>(
+                <div key={n.name} className="card" style={{padding:20}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
+                    <div style={{width:40,height:40,borderRadius:10,background:`${n.color}20`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>🏛️</div>
+                    <Badge status={n.status==='Active'?'Completed':'Pending'}/>
+                  </div>
+                  <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:4}}>{n.name}</div>
+                  <div style={{fontSize:13,color:'var(--text3)',marginBottom:12}}>📍 {n.area}</div>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                    <span style={{fontSize:13,color:'var(--text2)'}}><strong style={{color:n.color,fontFamily:'Syne'}}>{n.pickups}</strong> pickups</span>
+                    <button className="btn-secondary btn-sm">View</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab==='settings' && (
+          <div style={{maxWidth:600}}>
+            <div className="card" style={{padding:24,marginBottom:16}}>
+              <div className="form-section-title">Platform Settings</div>
+              {[{label:'Allow public pickup requests',on:true},{label:'Enable volunteer self-registration',on:true},{label:'Email notifications',on:true},{label:'SMS alerts for urgent pickups',on:false},{label:'Gamification & points system',on:true}].map(s=>(
+                <div key={s.label} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 0',borderBottom:'1px solid rgba(42,74,53,0.3)'}}>
+                  <span style={{fontSize:14,fontWeight:500}}>{s.label}</span>
+                  <button className={`toggle ${s.on?'on':''}`}/>
+                </div>
+              ))}
+            </div>
+            <div className="card" style={{padding:24}}>
+              <div className="form-section-title">Danger Zone</div>
+              <p style={{fontSize:13,color:'var(--text2)',marginBottom:16}}>These actions are irreversible. Proceed with caution.</p>
+              <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+                <button className="btn-secondary btn-sm" style={{borderColor:'rgba(255,107,107,0.3)',color:'var(--red)'}}>Reset All Data</button>
+                <button className="btn-secondary btn-sm" style={{borderColor:'rgba(255,107,107,0.3)',color:'var(--red)'}}>Delete Platform</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ——— ABOUT ———
+const AboutPage = () => {
+  const [sent, setSent] = useState(false);
+  const team = [
+    { name:'Aryan Mehta', role:'Founder & CEO', emoji:'🧑‍💼', color:'#3ddc84' },
+    { name:'Sneha Raut', role:'CTO', emoji:'👩‍💻', color:'#60b4ff' },
+    { name:'Vikram Joshi', role:'Head of Ops', emoji:'👨‍🔧', color:'#f5a623' },
+    { name:'Prachi Deshpande', role:'Community Lead', emoji:'👩‍🤝‍👩', color:'#b388ff' },
+  ];
+
+  return (
+    <div className="page">
+      {/* Hero */}
+      <div style={{background:'var(--bg2)',borderBottom:'1px solid var(--border)',padding:'100px 24px 60px',position:'relative',overflow:'hidden'}}>
+        <div style={{position:'absolute',inset:0,background:'radial-gradient(ellipse 60% 80% at 50% -10%, rgba(61,220,132,0.1) 0%, transparent 60%)',pointerEvents:'none'}}/>
+        <div style={{maxWidth:800,margin:'0 auto',textAlign:'center',position:'relative'}}>
+          <div className="section-label" style={{marginBottom:16}}>Our Mission</div>
+          <h1 style={{fontFamily:'Syne',fontSize:'clamp(32px,6vw,60px)',fontWeight:800,lineHeight:1.1,marginBottom:20}}>
+            Building a <span className="grad-text">cleaner future</span>,<br/>one pickup at a time.
+          </h1>
+          <p style={{fontSize:17,color:'var(--text2)',lineHeight:1.8,maxWidth:600,margin:'0 auto'}}>
+            EcoSync was born out of frustration — watching our city struggle with waste while volunteers went uncoordinated and NGOs worked in silos. We decided to fix it.
+          </p>
+        </div>
+      </div>
+
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'60px 24px'}}>
+        {/* Values */}
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:16,marginBottom:60}}>
+          {[['🌱','Sustainability','Every decision is guided by environmental impact.'],['🤝','Community','Built with and for the people who live in these cities.'],['📊','Transparency','Open data, honest reporting, real accountability.'],['⚡','Action','We move fast because the planet can\'t wait.']].map(([icon,title,desc])=>(
+            <div key={title} className="card" style={{padding:24,textAlign:'center'}}>
+              <div style={{fontSize:32,marginBottom:12}}>{icon}</div>
+              <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:8}}>{title}</div>
+              <p style={{fontSize:13,color:'var(--text2)',lineHeight:1.6}}>{desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Story */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:40,marginBottom:60,alignItems:'center'}}>
+          <div>
+            <div className="section-label">Our Story</div>
+            <h2 style={{fontFamily:'Syne',fontSize:'clamp(24px,3vw,36px)',fontWeight:800,marginBottom:16}}>Started in Nagpur, scaling across India</h2>
+            <p style={{color:'var(--text2)',fontSize:15,lineHeight:1.8,marginBottom:16}}>
+              In 2024, our founding team noticed that Nagpur — a city of 2.8 million — had no digital infrastructure for waste coordination. NGOs were using WhatsApp. Volunteers had no accountability system. Citizens had no visibility into pickups.
+            </p>
+            <p style={{color:'var(--text2)',fontSize:15,lineHeight:1.8}}>
+              We spent 6 months talking to NGOs, waste workers, and residents. EcoSync is the result — built for the ground reality of Indian cities, not imported from Silicon Valley.
+            </p>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            {[['2024','Founded in Nagpur'],['Jan 2025','First 100 pickups completed'],['Jun 2025','10 NGO partners onboard'],['Jan 2026','1,000 volunteers network'],['Today','Expanding to 5 more cities']].map(([year,event])=>(
+              <div key={year} style={{display:'flex',gap:16,alignItems:'center',padding:'12px 16px',borderRadius:12,background:'var(--card)',border:'1px solid var(--border)'}}>
+                <span style={{fontFamily:'Syne',fontWeight:800,color:'var(--green)',fontSize:13,minWidth:60}}>{year}</span>
+                <span style={{fontSize:14,color:'var(--text2)'}}>{event}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Team */}
+        <div style={{marginBottom:60}}>
+          <div className="section-label">The Team</div>
+          <h2 style={{fontFamily:'Syne',fontSize:'clamp(24px,3vw,36px)',fontWeight:800,marginBottom:32}}>People behind EcoSync</h2>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:16}}>
+            {team.map(m=>(
+              <div key={m.name} className="card" style={{padding:24,textAlign:'center'}}>
+                <div style={{width:64,height:64,borderRadius:'50%',background:`${m.color}20`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:28,margin:'0 auto 16px'}}>
+                  {m.emoji}
+                </div>
+                <div style={{fontFamily:'Syne',fontWeight:700,marginBottom:4}}>{m.name}</div>
+                <div style={{fontSize:13,color:m.color}}>{m.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Contact */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:32,alignItems:'start'}}>
+          <div>
+            <div className="section-label">Get In Touch</div>
+            <h2 style={{fontFamily:'Syne',fontSize:'clamp(24px,3vw,36px)',fontWeight:800,marginBottom:16}}>Contact Us</h2>
+            <div style={{display:'flex',flexDirection:'column',gap:16}}>
+              {[{icon:'mail',label:'hello@ecosync.in',sub:'For general inquiries'},{icon:'phone',label:'+91 712 234 5678',sub:'Mon–Sat, 9AM–6PM'},{icon:'map',label:'Nagpur, Maharashtra',sub:'Headquarters'}].map(c=>(
+                <div key={c.label} style={{display:'flex',gap:14,alignItems:'center'}}>
+                  <div className="icon-circle"><Icon name={c.icon} size={16}/></div>
+                  <div>
+                    <div style={{fontWeight:600,fontSize:14}}>{c.label}</div>
+                    <div style={{fontSize:12,color:'var(--text3)'}}>{c.sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card" style={{padding:24}}>
+            {sent ? (
+              <div style={{textAlign:'center',padding:'20px 0'}}>
+                <div style={{fontSize:40,marginBottom:12}}>📬</div>
+                <h3 style={{fontFamily:'Syne',fontWeight:700,marginBottom:8}}>Message Sent!</h3>
+                <p style={{color:'var(--text2)',fontSize:14}}>We'll get back to you within 24 hours.</p>
+              </div>
+            ) : (
+              <>
+                <div className="form-section-title">Send a Message</div>
+                <div className="form-group"><label>Name</label><input placeholder="Your name"/></div>
+                <div className="form-group"><label>Email</label><input type="email" placeholder="you@email.com"/></div>
+                <div className="form-group"><label>Subject</label>
+                  <select><option>General Inquiry</option><option>Partnership</option><option>Volunteer</option><option>Technical Issue</option></select>
+                </div>
+                <div className="form-group"><label>Message</label><textarea placeholder="Tell us how we can help..."/></div>
+                <button className="btn-primary w-full" onClick={()=>setSent(true)}>Send Message 📨</button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ——— FOOTER ———
+const Footer = ({setPage}) => (
+  <footer className="footer">
+    <div className="footer-grid">
+      <div>
+        <div className="nav-logo" style={{marginBottom:16,cursor:'default'}}><span>Eco</span>Sync</div>
+        <p style={{fontSize:14,color:'var(--text3)',lineHeight:1.7,maxWidth:280,marginBottom:20}}>India's centralized waste management platform connecting NGOs, volunteers, and communities.</p>
+        <div style={{display:'flex',gap:10}}>
+          {['🐦','📘','💼','📸'].map((icon,i)=>(
+            <div key={i} style={{width:32,height:32,borderRadius:8,background:'var(--bg3)',border:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,cursor:'pointer',transition:'all 0.2s'}}>{icon}</div>
+          ))}
+        </div>
+      </div>
+      {[{title:'Platform',links:['Dashboard','Volunteer Portal','Book Pickup','Admin Panel']},{title:'Company',links:['About Us','Contact','Blog','Careers']},{title:'Resources',links:['Documentation','API','Privacy Policy','Terms']}].map(col=>(
+        <div key={col.title}>
+          <div className="footer-section-title">{col.title}</div>
+          {col.links.map(link=><span key={link} className="footer-link" onClick={()=>{}}>{link}</span>)}
+        </div>
+      ))}
+    </div>
+    <div className="footer-bottom">
+      <span style={{fontSize:13,color:'var(--text3)'}}>© 2026 EcoSync. Built with 💚 for India.</span>
+      <span style={{fontSize:13,color:'var(--text3)'}}>Making cities cleaner, one pickup at a time.</span>
+    </div>
+  </footer>
+);
+
+// ——— APP ———
+const App = () => {
+  const [page, setPage] = useState('Home');
+  const [dark, setDark] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  useEffect(()=>{
+    document.documentElement.className = dark ? '' : 'light';
+  }, [dark]);
+
+  const isDashboard = page === 'Dashboard';
+
+  return (
+    <div>
+      {/* Navbar */}
+      <nav className="nav">
+        <div className="nav-logo" onClick={()=>setPage('Home')}>
+          <span>Eco</span>Sync 🌿
+        </div>
+        <div className="nav-links">
+          {NAV_ITEMS.map(item=>(
+            <button key={item} className={`nav-link ${page===item?'active':''}`} onClick={()=>setPage(item)}>{item}</button>
+          ))}
+        </div>
+        <div className="nav-actions">
+          <button onClick={()=>setDark(!dark)} className="btn-secondary btn-sm" style={{padding:'8px 10px',display:'flex',alignItems:'center',gap:6}}>
+            {dark?<Icon name="sun" size={14}/>:<Icon name="moon" size={14}/>}
+            <span style={{fontSize:12}}>{dark?'Light':'Dark'}</span>
+          </button>
+          {isDashboard && (
+            <div className="notif-bell">
+              <button className="btn-secondary btn-sm" style={{padding:'8px 10px'}}><Icon name="bell" size={14}/></button>
+              <div className="notif-bell-dot"/>
+            </div>
+          )}
+          <button className="btn-primary btn-sm" onClick={()=>setPage('Pickup')}>Book Pickup</button>
+          {isDashboard && (
+            <button className="hamburger" style={{display:'flex'}} onClick={()=>setSidebarOpen(!sidebarOpen)}>
+              {sidebarOpen?<Icon name="x" size={18}/>:<Icon name="menu" size={18}/>}
+            </button>
+          )}
+        </div>
+      </nav>
+
+      {/* Mobile menu overlay */}
+      {sidebarOpen && isDashboard && (
+        <div onClick={()=>setSidebarOpen(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',zIndex:499}}/>
+      )}
+
+      {/* Page content */}
+      <div style={isDashboard ? {} : {paddingTop:64}}>
+        {page==='Home' && <LandingPage setPage={setPage}/>}
+        {page==='Dashboard' && <DashboardPage sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}/>}
+        {page==='Volunteers' && <VolunteersPage/>}
+        {page==='Pickup' && <PickupPage/>}
+        {page==='Admin' && <AdminPage/>}
+        {page==='About' && <AboutPage/>}
+      </div>
+
+      {/* Footer (not on dashboard) */}
+      {!isDashboard && <Footer setPage={setPage}/>}
+    </div>
+  );
+};
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
